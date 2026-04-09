@@ -14,3 +14,9 @@ source_accounts = {
   management = "222222222222"   # Org management account ID
   workloads  = "333333333333"   # Workloads account ID
 }
+
+aws_profiles = {
+  primary    = "dev"            # AWS CLI profile for the primary/monitoring account
+  management = "management"     # AWS CLI profile for the org management account
+  workloads  = "workloads"      # AWS CLI profile for the workloads account
+}

@@ -5,13 +5,13 @@
 ################################################################################
 
 provider "aws" {
-  region  = "us-west-2"
-  profile = "<YOUR_PRIMARY_PROFILE>"
+  region  = var.aws_region
+  profile = var.aws_profile
 
   default_tags {
     tags = {
-      Project     = "devops-agent"
-      Environment = "prod"
+      Project     = var.project
+      Environment = var.environment
       ManagedBy   = "Terraform"
       auto-delete = "no"
     }

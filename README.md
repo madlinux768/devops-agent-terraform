@@ -40,6 +40,8 @@ Create the S3 state bucket and DynamoDB lock table in your primary account:
 
 ```bash
 cd terraform/bootstrap
+cp terraform.tfvars.example terraform.tfvars
+# Edit terraform.tfvars with your AWS CLI profile name
 terraform init
 terraform apply
 ```
@@ -58,6 +60,12 @@ cp -r envs/platform-space envs/my-new-space
 
 ### 2. Configure backend.tf
 
+Copy the example and fill in your values:
+
+```bash
+cp backend.tf.example backend.tf
+```
+
 Set a unique state key:
 
 ```hcl
@@ -73,29 +81,13 @@ terraform {
 }
 ```
 
-### 3. Configure provider.tf
+### 3. Configure terraform.tfvars
 
-Set up provider aliases for each account the space will monitor:
+Copy the example and fill in your values:
 
-```hcl
-provider "aws" {
-  region  = var.aws_region
-  profile = "<YOUR_PRIMARY_PROFILE>"     # primary account
-}
-
-provider "awscc" {
-  region  = var.aws_region
-  profile = "<YOUR_PRIMARY_PROFILE>"
-}
-
-provider "aws" {
-  alias   = "management"
-  region  = var.aws_region
-  profile = "<YOUR_MANAGEMENT_PROFILE>"  # secondary account
-}
+```bash
+cp terraform.tfvars.example terraform.tfvars
 ```
-
-### 4. Configure terraform.tfvars
 
 ```hcl
 aws_region            = "us-west-2"
@@ -114,9 +106,16 @@ source_accounts = {
   management = "<MANAGEMENT_ACCOUNT_ID>"
   workloads  = "<WORKLOADS_ACCOUNT_ID>"
 }
+
+# AWS CLI profile names for each account
+aws_profiles = {
+  primary    = "dev"
+  management = "management"
+  workloads  = "workloads"
+}
 ```
 
-### 5. Configure main.tf
+### 4. Configure main.tf
 
 Wire up cross-account roles and source associations for each secondary account.
 The role name must include the agent space name to avoid collisions:
@@ -134,7 +133,7 @@ module "cross_account_role_management" {
 }
 ```
 
-### 6. Deploy
+### 5. Deploy
 
 ```bash
 cd envs/my-new-space
@@ -143,7 +142,7 @@ terraform plan
 terraform apply
 ```
 
-### 7. Validate source associations (required)
+### 6. Validate source associations (required)
 
 After the first deploy, source account associations will show as `pending-confirmation`.
 Run this to validate them:

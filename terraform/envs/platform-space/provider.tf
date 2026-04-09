@@ -1,12 +1,11 @@
 ################################################################################
 # Providers
-# Update the profile values to match your AWS CLI named profiles.
 ################################################################################
 
 # Primary provider — account where the Agent Space lives
 provider "aws" {
   region  = var.aws_region
-  profile = "<YOUR_PRIMARY_PROFILE>"
+  profile = var.aws_profiles["primary"]
 
   default_tags {
     tags = {
@@ -20,14 +19,14 @@ provider "aws" {
 
 provider "awscc" {
   region  = var.aws_region
-  profile = "<YOUR_PRIMARY_PROFILE>"
+  profile = var.aws_profiles["primary"]
 }
 
 # Source account: org management
 provider "aws" {
   alias   = "management"
   region  = var.aws_region
-  profile = "<YOUR_MANAGEMENT_PROFILE>"
+  profile = var.aws_profiles["management"]
 
   default_tags {
     tags = {
@@ -43,7 +42,7 @@ provider "aws" {
 provider "aws" {
   alias   = "workloads"
   region  = var.aws_region
-  profile = "<YOUR_WORKLOADS_PROFILE>"
+  profile = var.aws_profiles["workloads"]
 
   default_tags {
     tags = {

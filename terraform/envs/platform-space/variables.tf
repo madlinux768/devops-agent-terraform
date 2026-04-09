@@ -52,3 +52,8 @@ variable "source_accounts" {
   type        = map(string)
   default     = {}
 }
+
+variable "aws_profiles" {
+  description = "Map of AWS CLI profile names. Keys: primary, management, workloads."
+  type        = map(string)
+}
