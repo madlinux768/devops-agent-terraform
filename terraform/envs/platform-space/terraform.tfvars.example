@@ -1,0 +1,16 @@
+aws_region            = "us-west-2"
+monitoring_account_id = "111111111111"          # Your primary/monitoring account ID
+project               = "devops-agent"
+environment           = "prod"
+
+agent_space_name        = "PlatformTeam"
+agent_space_description = "DevOps Agent Space for the platform engineering team"
+
+# Authentication: "iam" for quick setup, "idc" for production (SSO)
+auth_method      = "idc"
+idc_instance_arn = "arn:aws:sso:::instance/ssoins-XXXXXXXXXXXXXXXXX"
+
+source_accounts = {
+  management = "222222222222"   # Org management account ID
+  workloads  = "333333333333"   # Workloads account ID
+}
