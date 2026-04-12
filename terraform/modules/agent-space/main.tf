@@ -68,7 +68,7 @@ resource "aws_iam_role" "operator" {
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
-    Statement = [
+    Statement = concat([
       {
         Effect = "Allow"
         Principal = {
@@ -84,7 +84,32 @@ resource "aws_iam_role" "operator" {
           }
         }
       }
-    ]
+      ], var.auth_method == "idc" ? [
+      {
+        Sid    = "TrustedIdentityPropagation"
+        Effect = "Allow"
+        Principal = {
+          Service = "aidevops.amazonaws.com"
+        }
+        Action = "sts:SetContext"
+        Condition = {
+          StringEquals = {
+            "aws:SourceAccount" = var.monitoring_account_id
+          }
+          ArnLike = {
+            "aws:SourceArn" = "arn:aws:aidevops:${var.aws_region}:${var.monitoring_account_id}:agentspace/*"
+          }
+          "ForAllValues:ArnEquals" = {
+            "sts:RequestContextProviders" = [
+              "arn:aws:iam::aws:contextProvider/IdentityCenter"
+            ]
+          }
+          Null = {
+            "sts:RequestContextProviders" = "false"
+          }
+        }
+      }
+    ] : [])
   })
 
   tags = merge(var.tags, {
@@ -97,6 +122,40 @@ resource "aws_iam_role" "operator" {
 resource "aws_iam_role_policy_attachment" "operator_managed" {
   role       = aws_iam_role.operator.name
   policy_arn = "arn:aws:iam::aws:policy/AIDevOpsOperatorAppAccessPolicy"
+}
+
+################################################################################
+# IDC Operator Inline Policy (required for GA IDC auth)
+################################################################################
+
+resource "aws_iam_role_policy" "operator_idc" {
+  count = var.auth_method == "idc" ? 1 : 0
+  name  = "AllowDevOpsAgentIDCAccess"
+  role  = aws_iam_role.operator.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid    = "AllowDevOpsAgentSSOAccess"
+        Effect = "Allow"
+        Action = [
+          "sso:ListInstances",
+          "sso:DescribeInstance"
+        ]
+        Resource = "*"
+      },
+      {
+        Sid    = "AllowDevOpsAgentIDCUserAccess"
+        Effect = "Allow"
+        Action = "identitystore:DescribeUser"
+        Resource = [
+          "arn:aws:identitystore::${var.monitoring_account_id}:identitystore/*",
+          "arn:aws:identitystore:::user/*"
+        ]
+      }
+    ]
+  })
 }
 
 ################################################################################
