@@ -150,7 +150,7 @@ resource "aws_iam_role_policy" "operator_idc" {
         Effect = "Allow"
         Action = "identitystore:DescribeUser"
         Resource = [
-          "arn:aws:identitystore::${var.monitoring_account_id}:identitystore/*",
+          "arn:aws:identitystore::*:identitystore/*",
           "arn:aws:identitystore:::user/*"
         ]
       }
